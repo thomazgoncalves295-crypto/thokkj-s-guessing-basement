@@ -25,9 +25,8 @@ jobs:
           cache: npm
       - uses: actions/configure-pages@v5
       - run: npm ci
+      # The Mapillary client token comes from .env.production (it's public).
       - run: npm run build
-        env:
-          VITE_MAPILLARY_TOKEN: ${{ secrets.VITE_MAPILLARY_TOKEN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

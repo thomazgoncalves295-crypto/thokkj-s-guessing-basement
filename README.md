@@ -45,8 +45,8 @@ that browser).
 
 ## Deploying to GitHub Pages
 
-1. *Settings → Secrets and variables → Actions → New repository secret*:
-   name `VITE_MAPILLARY_TOKEN`, value your client token.
+1. Put your client token in `.env.production` (it's committed: client tokens
+   are public by design, so no GitHub secret is needed).
 2. *Settings → Pages → Build and deployment → Source*: **GitHub Actions**.
 3. Push to `main` (or run the workflow from the *Actions* tab). The site appears
    at `https://YOUR-USERNAME.github.io/REPO-NAME/`.
