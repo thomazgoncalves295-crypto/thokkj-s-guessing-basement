@@ -210,9 +210,7 @@ input:focus, select:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rg
   position: absolute; right: 16px; bottom: 24px; z-index: 6;
   width: 300px; display: flex; flex-direction: column; gap: 6px;
   transition: width .2s ease;
-  opacity: .8;
 }
-.guessmap:hover, .guessmap.expanded { opacity: 1; }
 .guessmap.expanded { width: min(640px, calc(100vw - 32px)); }
 .guessmap-map {
   height: 200px; border-radius: 12px; overflow: hidden; border: 2px solid var(--line);
@@ -224,6 +222,25 @@ input:focus, select:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rg
 .guessmap-tools button { background: rgba(20,17,16,.85); color: var(--text); }
 .guess-btn { width: 100%; }
 @media (hover: none) { .guessmap-tools { opacity: 1; } }
+.guess-btn:disabled { opacity: 1; background: #3a312b; color: var(--muted); box-shadow: none; }
+
+/* phones: map docked full-width at the bottom, nothing overlapping */
+@media (max-width: 640px) {
+  .hud { top: 8px; right: 8px; left: 8px; justify-content: flex-end; gap: 6px; }
+  .hud-box { min-width: 0; padding: 5px 10px; }
+  .hud-box strong { font-size: 17px; }
+  .return-btn { top: 62px; bottom: auto; left: 8px; font-size: 13px; padding: 6px 10px; }
+  .waiting-banner { top: 62px; left: auto; right: 8px; transform: none; font-size: 13px; }
+  .guessmap, .guessmap.expanded {
+    left: 8px; right: 8px; width: auto;
+    /* clear Google's footer links along the bottom edge */
+    bottom: calc(26px + env(safe-area-inset-bottom));
+  }
+  .guessmap-map { height: 150px; }
+  .guessmap.expanded .guessmap-map { height: 48vh; }
+  .guessmap-tools { opacity: 1; }
+  .result-panel { border-width: 1px 0 0; }
+}
 
 /* ---------- results ---------- */
 .results { max-width: none; padding: 0; display: grid; grid-template-columns: 1fr 420px; height: 100%; }

@@ -28,6 +28,9 @@ export function StreetView({ panoId, heading, noMove, resetKey }: Props) {
       clickToGo: !noMove,
       panControl: true,
       zoomControl: true,
+      // keep Google's controls clear of the guess map (bottom right) and HUD (top right)
+      panControlOptions: { position: google.maps.ControlPosition.LEFT_CENTER },
+      zoomControlOptions: { position: google.maps.ControlPosition.LEFT_CENTER },
     }
     if (!pano.current) pano.current = new google.maps.StreetViewPanorama(el.current, options)
     else pano.current.setOptions(options)
