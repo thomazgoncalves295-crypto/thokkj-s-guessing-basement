@@ -29,7 +29,7 @@ export function Home({ initialCode, demo, busy, error, onSolo, onCreate, onJoin 
         <h1>
           thokkj's <span>guessing basement</span>
         </h1>
-        <p className="tagline">Dropped somewhere on Earth. Look around. Guess where.</p>
+        <p className="tagline">random guessing game (just my lonely geoguessr copy lmao</p>
       </header>
 
       <section className="card home-card">
