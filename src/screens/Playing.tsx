@@ -38,7 +38,7 @@ export function Playing({ session, state, deadline }: Props) {
 
   return (
     <div className="playing">
-      <StreetView panoId={current.panoId} heading={current.heading} noMove={state.settings.noMove} resetKey={resetKey} />
+      <StreetView panoId={current.panoId} noMove={state.settings.noMove} resetKey={resetKey} />
 
       <div className="hud">
         <div className="hud-box">

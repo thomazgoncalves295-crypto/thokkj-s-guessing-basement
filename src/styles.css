@@ -184,6 +184,12 @@ input:focus, select:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rg
 /* ---------- playing ---------- */
 .playing { position: fixed; inset: 0; overflow: hidden; background: #000; }
 .streetview { position: absolute; inset: 0; }
+.streetview-inner { width: 100%; height: 100%; }
+/* Mapillary's zoom and compass default to bottom right, under the guess map */
+.streetview .mapillary-zoom-container { right: auto; left: 14px; bottom: auto; top: calc(50% - 60px); }
+.streetview .mapillary-bearing-indicator-container { right: auto; left: 10px; bottom: auto; top: calc(50% + 16px); }
+/* Mapillary's photo credit: keep it visible, away from the guess map */
+.streetview .mapillary-attribution-container { top: 0; bottom: auto; left: 0; right: auto; border-radius: 0 0 6px 0; }
 .streetview.demo {
   display: grid; place-items: center; text-align: center; padding: 30px; color: var(--muted);
   background: radial-gradient(circle at 50% 40%, #2b241f, #0d0b0a 70%);
@@ -229,12 +235,13 @@ input:focus, select:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rg
   .hud { top: 8px; right: 8px; left: 8px; justify-content: flex-end; gap: 6px; }
   .hud-box { min-width: 0; padding: 5px 10px; }
   .hud-box strong { font-size: 17px; }
-  .return-btn { top: 62px; bottom: auto; left: 8px; font-size: 13px; padding: 6px 10px; }
+  .return-btn { top: 100px; bottom: auto; left: 8px; font-size: 13px; padding: 6px 10px; }
+  /* Mapillary's play/step bar: below the HUD instead of under it */
+  .streetview .mapillary-sequence-container { top: 62px; }
   .waiting-banner { top: 62px; left: auto; right: 8px; transform: none; font-size: 13px; }
   .guessmap, .guessmap.expanded {
     left: 8px; right: 8px; width: auto;
-    /* clear Google's footer links along the bottom edge */
-    bottom: calc(26px + env(safe-area-inset-bottom));
+    bottom: calc(8px + env(safe-area-inset-bottom));
   }
   .guessmap-map { height: 150px; }
   .guessmap.expanded .guessmap-map { height: 48vh; }

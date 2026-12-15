@@ -4,7 +4,7 @@ import { Lobby } from './screens/Lobby'
 import { Playing } from './screens/Playing'
 import { FinalScreen, RoundResultScreen } from './screens/Results'
 import { useView } from './hooks'
-import { googleReady, loadGoogle, onAuthFailure } from './game/google'
+import { imageryReady, initImagery } from './game/imagery'
 import {
   createGuestSession,
   createHostSession,
@@ -24,17 +24,18 @@ function setUrlRoom(code: string | null) {
 }
 
 export default function App() {
-  const [mapsLoaded, setMapsLoaded] = useState<boolean | null>(null)
+  const [imageryChecked, setImageryChecked] = useState(false)
   const [session, setSession] = useState<Session | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    void loadGoogle().then(setMapsLoaded)
-    return onAuthFailure(() => {
-      setMapsLoaded(false)
-      setError('Google rejected the Maps key (wrong key, API not enabled, or this site is not allowed). Running in demo mode.')
-    }) as () => void
+    void initImagery().then((status) => {
+      if (status === 'invalid') setError('Mapillary rejected the access token, so the game is running in demo mode.')
+      if (status === 'noAccess')
+        setError("Mapillary accepted the token but won't let it load photos (check the app's permissions on mapillary.com). Running in demo mode.")
+      setImageryChecked(true)
+    })
   }, [])
 
   const run = async (label: string, make: () => Promise<Session> | Session) => {
@@ -55,13 +56,13 @@ export default function App() {
     setUrlRoom(null)
   }
 
-  if (mapsLoaded === null) return <div className="splash">Turning on the lights…</div>
+  if (!imageryChecked) return <div className="splash">Turning on the lights…</div>
 
   if (!session) {
     return (
       <Home
         initialCode={roomFromUrl()}
-        demo={!googleReady()}
+        demo={!imageryReady()}
         busy={busy}
         error={error}
         onSolo={(name) => run('Setting up…', () => createSoloSession(name, loadSettings()))}

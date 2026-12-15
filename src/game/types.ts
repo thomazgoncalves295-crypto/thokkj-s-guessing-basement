@@ -24,7 +24,7 @@ export interface LatLng {
 }
 
 export interface GameLocation extends LatLng {
-  /** Street View panorama id ('' in demo mode) */
+  /** Mapillary image id ('' in demo mode) */
   panoId: string
   heading: number
   /** Human readable answer shown after the round */

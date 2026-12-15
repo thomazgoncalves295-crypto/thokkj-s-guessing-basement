@@ -1,6 +1,6 @@
 import { distanceKm, jitter } from './geo'
 import { CITIES, citiesIn, insideRegion, zonesIn, type City, type Zone } from './places'
-import { googleReady } from './google'
+import { findImage, imageryReady, placeName } from './imagery'
 import type { GameLocation, GameSettings, LatLng } from './types'
 
 const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)]
@@ -26,11 +26,10 @@ function nearBigCity(p: LatLng): boolean {
 
 interface Candidate {
   point: LatLng
-  radius: number
+  /** map-tile zoom to search for photos: 13 is ~5 km wide, 11 ~20 km */
+  zoom: number
   rural: boolean
   fallbackLabel: string
-  /** appended to Google's address for city spots */
-  country?: string
 }
 
 function candidate(settings: GameSettings): Candidate {
@@ -38,14 +37,13 @@ function candidate(settings: GameSettings): Candidate {
   const zones = zonesIn(settings.region)
   const fromCity = (city: City): Candidate => ({
     point: jitter(city, city.radiusKm),
-    radius: 800,
+    zoom: 13,
     rural: false,
     fallbackLabel: `${city.name}, ${city.country}`,
-    country: city.country,
   })
   const fromZone = (zone: Zone, rural: boolean): Candidate => ({
     point: randomInBox(zone.bbox),
-    radius: 25000,
+    zoom: 11,
     rural,
     fallbackLabel: zone.country,
   })
@@ -59,57 +57,41 @@ function candidate(settings: GameSettings): Candidate {
   }
 }
 
-let service: google.maps.StreetViewService | null = null
+async function findLocation(c: Candidate, settings: GameSettings): Promise<GameLocation | null> {
+  // Cheap checks first, so we don't spend API calls on spots we'd reject anyway.
+  if ((c.rural && nearBigCity(c.point)) || !insideRegion(settings.region, c.point)) return null
 
-async function findPano(c: Candidate, settings: GameSettings): Promise<GameLocation | null> {
-  service ??= new google.maps.StreetViewService()
-  try {
-    const { data } = await service.getPanorama({
-      location: c.point,
-      radius: c.radius,
-      source: google.maps.StreetViewSource.OUTDOOR,
-      preference: google.maps.StreetViewPreference.NEAREST,
-    })
-    const loc = data.location
-    if (!loc?.latLng || !loc.pano) return null
-    // Official Google coverage is linked to neighbours and credited to Google;
-    // user-uploaded photospheres usually aren't.
-    if (!data.links?.length) return null
-    if (data.copyright && !/google/i.test(data.copyright)) return null
-    const p = { lat: loc.latLng.lat(), lng: loc.latLng.lng() }
-    if (c.rural && nearBigCity(p)) return null
-    if (!insideRegion(settings.region, p)) return null
-    const desc = loc.description?.trim()
-    return {
-      ...p,
-      panoId: loc.pano,
-      heading: Math.random() * 360,
-      label: !desc ? c.fallbackLabel : c.country ? `${desc} · ${c.country}` : desc,
-    }
-  } catch {
-    return null // ZERO_RESULTS etc.
+  if (!imageryReady()) {
+    // Demo mode (no Mapillary token): no photos, just a spot to guess.
+    return { ...c.point, panoId: '', heading: 0, label: c.fallbackLabel }
+  }
+
+  const img = await findImage(c.point, c.zoom)
+  if (!img) return null
+  if (c.rural && nearBigCity(img)) return null
+  if (!insideRegion(settings.region, img)) return null
+  const place = await placeName(img)
+  if (settings.region === 'brazil' && place?.countryCode && place.countryCode !== 'BR') return null
+  return {
+    lat: img.lat,
+    lng: img.lng,
+    panoId: img.id,
+    heading: 0,
+    label: place?.label ?? c.fallbackLabel,
   }
 }
 
-const MAX_ATTEMPTS = 80
+const MAX_ATTEMPTS = 60
 
 async function oneLocation(settings: GameSettings, taken: GameLocation[]): Promise<GameLocation> {
   for (let i = 0; i < MAX_ATTEMPTS; i++) {
-    const c = candidate(settings)
-    let loc: GameLocation | null
-    if (googleReady()) {
-      loc = await findPano(c, settings)
-    } else {
-      // Demo mode (no API key): no Street View, just a spot to guess.
-      if ((c.rural && nearBigCity(c.point)) || !insideRegion(settings.region, c.point)) continue
-      loc = { ...c.point, panoId: '', heading: 0, label: c.fallbackLabel }
-    }
+    const loc = await findLocation(candidate(settings), settings).catch(() => null)
     if (loc && !taken.some((t) => distanceKm(t, loc) < 2)) {
       taken.push(loc)
       return loc
     }
   }
-  throw new Error('Could not find enough Street View locations. Try another mode or region.')
+  throw new Error('Could not find enough street photos for these settings. Try another mode or region.')
 }
 
 export async function generateLocations(
@@ -118,7 +100,6 @@ export async function generateLocations(
 ): Promise<GameLocation[]> {
   const taken: GameLocation[] = []
   let done = 0
-  // A few in parallel keeps loading fast without hammering the API.
   const out: GameLocation[] = new Array(settings.rounds)
   let next = 0
   const worker = async () => {
@@ -128,6 +109,7 @@ export async function generateLocations(
       onProgress(++done)
     }
   }
-  await Promise.all(Array.from({ length: Math.min(4, settings.rounds) }, worker))
+  // A few searches in parallel keeps loading quick.
+  await Promise.all(Array.from({ length: Math.min(5, settings.rounds) }, worker))
   return out
 }

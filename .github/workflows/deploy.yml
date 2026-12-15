@@ -27,7 +27,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_GMAPS_KEY: ${{ secrets.VITE_GMAPS_KEY }}
+          VITE_MAPILLARY_TOKEN: ${{ secrets.VITE_MAPILLARY_TOKEN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

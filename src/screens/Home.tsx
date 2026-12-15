@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { getApiKey, keyFromBuild, setApiKey } from '../game/google'
+import { getToken, setToken, tokenFromBuild } from '../game/imagery'
 import { loadName, saveName } from '../storage'
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
 export function Home({ initialCode, demo, busy, error, onSolo, onCreate, onJoin }: Props) {
   const [name, setName] = useState(loadName())
   const [code, setCode] = useState(initialCode)
-  const [keyInput, setKeyInput] = useState(keyFromBuild() ? '' : getApiKey())
+  const [keyInput, setKeyInput] = useState(tokenFromBuild() ? '' : getToken())
   const playerName = name.trim() || 'Anonymous'
   const go = (fn: () => void) => {
     saveName(name.trim())
@@ -75,22 +75,22 @@ export function Home({ initialCode, demo, busy, error, onSolo, onCreate, onJoin 
         {error && <p className="error">{error}</p>}
       </section>
 
-      {!keyFromBuild() && (
+      {!tokenFromBuild() && (
         <details className="card key-card" open={demo}>
-          <summary>{demo ? 'Demo mode: add a Google Maps key for Street View' : 'Google Maps key'}</summary>
+          <summary>{demo ? 'Demo mode: add a Mapillary token for street photos' : 'Mapillary token'}</summary>
           <p className="note">
-            This build has no key baked in. Paste a Maps JavaScript API key to use Street View. It's only stored in
-            this browser.
+            This build has no token baked in. Paste a Mapillary client token (free, from mapillary.com → Developers)
+            to see street photos. It's only stored in this browser.
           </p>
           <form
             className="join-row"
             onSubmit={(e) => {
               e.preventDefault()
-              setApiKey(keyInput)
+              setToken(keyInput)
               location.reload()
             }}
           >
-            <input value={keyInput} placeholder="AIza…" onChange={(e) => setKeyInput(e.target.value)} />
+            <input value={keyInput} placeholder="MLY|…" onChange={(e) => setKeyInput(e.target.value)} />
             <button className="secondary">Save &amp; reload</button>
           </form>
         </details>
