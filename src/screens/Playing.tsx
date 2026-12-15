@@ -57,7 +57,7 @@ export function Playing({ session, state, deadline }: Props) {
         )}
         {active.length > 1 && (
           <div className="hud-box">
-            <span className="hud-label">Guessed</span>
+            <span className="hud-label">guessed</span>
             <strong>{state.guessed.length} / {active.length}</strong>
           </div>
         )}
@@ -70,7 +70,7 @@ export function Playing({ session, state, deadline }: Props) {
       )}
 
       {iGuessed && active.length > 1 && (
-        <div className="waiting-banner">Guess locked in, waiting for the others…</div>
+        <div className="waiting-banner">guessed. waiting for others.</div>
       )}
 
       <GuessMap guess={guess} locked={iGuessed} onPick={setGuess} onSubmit={submit} roundKey={round} />
